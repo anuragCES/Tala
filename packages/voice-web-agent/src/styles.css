@@ -420,3 +420,73 @@
     animation: none !important;
   }
 }
+
+/* === Halo overlay: animated ring over elements the agent is touching === */
+.voice-halo {
+  position: fixed;
+  z-index: 10000;
+  pointer-events: none;
+  border-radius: 12px;
+  border: 2px solid var(--voice-highlight-border);
+  box-shadow:
+    0 0 0 0 var(--voice-highlight),
+    0 0 24px 6px var(--voice-highlight) inset;
+  animation: halo-in 0.35s ease-out, halo-pulse 1.1s ease-in-out 2, halo-out 0.4s ease-in 2.2s forwards;
+}
+
+.voice-halo-label {
+  position: absolute;
+  left: 50%;
+  top: -30px;
+  transform: translateX(-50%);
+  background: var(--voice-highlight-border);
+  color: var(--voice-background);
+  font-size: 11px;
+  font-weight: 700;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  animation: halo-label-in 0.3s ease-out;
+}
+
+@keyframes halo-in {
+  from { opacity: 0; transform: scale(1.15); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes halo-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 var(--voice-highlight), 0 0 24px 6px var(--voice-highlight) inset;
+  }
+  50% {
+    box-shadow: 0 0 0 12px transparent, 0 0 40px 12px var(--voice-highlight) inset;
+  }
+}
+
+@keyframes halo-out {
+  to { opacity: 0; transform: scale(0.96); }
+}
+
+@keyframes halo-label-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(6px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-halo { animation: none; }
+  .voice-halo-label { animation: none; }
+}
+
+/* Typed-command fallback input in the voice controls row */
+.voice-typed {
+  flex: 1;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--voice-border);
+  border-radius: 999px;
+  color: var(--voice-text);
+  padding: 8px 14px;
+  font-size: 13px;
+  outline: none;
+}
+.voice-typed:focus { border-color: var(--voice-highlight-border); }

@@ -14,3 +14,4 @@ export { useVoiceScreen } from './hooks/useVoiceScreen';
 export type { UseVoiceScreenProps, UseVoiceScreenReturn } from './hooks/useVoiceScreen';
 export { useVoiceAction } from './hooks/useVoiceAction';
 export type { VoiceActionOptions, UseVoiceActionReturn } from './hooks/useVoiceAction';
+export { showHalo, hideHalo, haloTargetFromAction } from './halo';

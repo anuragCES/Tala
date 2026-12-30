@@ -5,8 +5,9 @@
  * - Floating orb on mobile (<768px)
  * Uses useVoiceScreen for browser speech recognition + learning API resolution.
  */
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { useVoiceScreen } from '../hooks/useVoiceScreen';
+import { showHalo } from '../halo';
 import type { VoiceConfig, ResolvedAction, LearnedCommand } from '../types';
 
 interface VoiceWidgetProps {
@@ -21,13 +22,19 @@ export function VoiceWidget({ config, children }: VoiceWidgetProps) {
   const [learnAction, setLearnAction] = useState('');
   const [commands, setCommands] = useState<LearnedCommand[]>([]);
   const [resolvedLog, setResolvedLog] = useState<ResolvedAction[]>([]);
+  const [typedCommand, setTypedCommand] = useState('');
 
   const onResolved = useCallback((action: ResolvedAction) => {
     setResolvedLog((prev) => [action, ...prev].slice(0, 20));
     // Route navigation for learned navigate actions
     const name = action.action_name ?? '';
     if (name.startsWith('navigate_') && config.onNavigate) {
-      config.onNavigate(name.replace('navigate_', '/'));
+      // Halo over the target control first, then navigate after a beat so the
+      // user sees what the agent is about to touch.
+      showHalo(name);
+      window.setTimeout(() => config.onNavigate!(name.replace('navigate_', '/')), 350);
+    } else if (name) {
+      showHalo(name);
     }
     // Refresh learned command list
     void refreshCommands();
@@ -132,6 +139,20 @@ export function VoiceWidget({ config, children }: VoiceWidgetProps) {
                   >
                     🎤
                   </button>
+                  <input
+                    className="voice-typed"
+                    type="text"
+                    placeholder='Type a command, e.g. "go to invoices"'
+                    value={typedCommand}
+                    onChange={(e) => setTypedCommand(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && typedCommand.trim()) {
+                        const text = typedCommand.trim();
+                        setTypedCommand('');
+                        void screen.resolveTranscript(text);
+                      }
+                    }}
+                  />
                 </div>
                 {resolvedLog.length > 0 && (
                   <div className="voice-resolved-log">

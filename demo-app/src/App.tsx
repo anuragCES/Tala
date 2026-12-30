@@ -33,9 +33,9 @@ function AppShell() {
         <nav className="app-nav">
           <h1>Operations Portal</h1>
           <div className="nav-links">
-            <a href="/">Dashboard</a>
-            <a href="/invoices">Invoices</a>
-            <a href="/settings">Settings</a>
+            <a href="/" data-voice-target="dashboard">Dashboard</a>
+            <a href="/invoices" data-voice-target="invoices">Invoices</a>
+            <a href="/settings" data-voice-target="settings">Settings</a>
           </div>
         </nav>
         <main className="app-main">
