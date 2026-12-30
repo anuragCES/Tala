@@ -1,0 +1,3 @@
+FROM ollama/ollama:latest
+# No additional setup needed - just run Ollama
+CMD ["serve"]

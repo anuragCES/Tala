@@ -1,0 +1,9 @@
+node_modules/
+dist/
+__pycache__/
+*.pyc
+*.log
+.qdrant/
+*.pdf
+orb-check.png
+e2e-agent/learned_commands.json

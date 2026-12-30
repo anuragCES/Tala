@@ -1,0 +1,422 @@
+/**
+ * Voice Web Agent Styles
+ * Skydive-inspired design
+ */
+
+:root {
+  --voice-primary: #00d9ff;
+  --voice-primary-dark: #00a8cc;
+  --voice-background: #1a1a2e;
+  --voice-panel-bg: #16213e;
+  --voice-text: #eee;
+  --voice-muted: #aaa;
+  --voice-border: #333;
+  --voice-highlight: rgba(0, 217, 255, 0.3);
+  --voice-highlight-border: #00d9ff;
+}
+
+/* Main Widget Container — the wrapper spans the host app; trigger & panel are
+   positioned independently of it (it must NOT be fixed/offset itself). */
+.voice-widget {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.voice-widget-trigger {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+}
+
+/* Mobile: Floating orb */
+@media (max-width: 767px) {
+  .voice-widget {
+    bottom: 20px;
+    right: 20px;
+  }
+
+  .voice-widget-trigger {
+    background: var(--voice-primary);
+    border: none;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    color: var(--voice-background);
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(0, 217, 255, 0.4);
+    transition: transform 0.2s;
+  }
+
+  .voice-widget-trigger:hover {
+    transform: scale(1.1);
+  }
+
+  .voice-widget-panel {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-height: 70vh;
+    border-radius: 20px 20px 0 0;
+  }
+}
+
+/* Desktop: Side panel */
+@media (min-width: 768px) {
+  .voice-widget {
+    bottom: 20px;
+    right: 20px;
+  }
+
+  .voice-widget-trigger {
+    background: var(--voice-primary);
+    border: none;
+    border-radius: 50%;
+    width: 56px;
+    height: 56px;
+    font-size: 22px;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(0, 217, 255, 0.4);
+    transition: transform 0.2s;
+  }
+
+  .voice-widget-trigger:hover { transform: scale(1.1); }
+
+  .voice-widget-panel {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 360px;
+    max-height: 500px;
+    background: var(--voice-panel-bg);
+    border-radius: 16px;
+    border: 1px solid var(--voice-border);
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+}
+
+/* Widget Header */
+.voice-widget-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  border-bottom: 1px solid var(--voice-border);
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.voice-widget-header h2 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--voice-primary);
+}
+
+.voice-widget-header button {
+  background: none;
+  border: none;
+  color: var(--voice-text);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+/* Tab Navigation */
+.voice-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--voice-border);
+}
+
+.voice-tabs button {
+  flex: 1;
+  padding: 12px;
+  background: none;
+  border: none;
+  color: var(--voice-muted);
+  cursor: pointer;
+  font-size: 14px;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+}
+
+.voice-tabs button:hover {
+  color: var(--voice-text);
+}
+
+.voice-tabs button.active {
+  color: var(--voice-primary);
+  border-bottom-color: var(--voice-primary);
+}
+
+/* Tab Content */
+.voice-tab-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+/* Messages */
+.voice-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.voice-message {
+  padding: 10px 14px;
+  border-radius: 12px;
+  max-width: 85%;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.voice-message.user {
+  background: var(--voice-primary);
+  color: var(--voice-background);
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+}
+
+.voice-message.assistant {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--voice-text);
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+}
+
+/* Listening indicator */
+.voice-listening {
+  text-align: center;
+  padding: 8px;
+  color: var(--voice-primary);
+  font-size: 13px;
+}
+
+/* Transcript */
+.voice-transcript {
+  padding: 8px 14px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--voice-muted);
+  margin-bottom: 12px;
+}
+
+/* Controls */
+.voice-controls {
+  display: flex;
+  justify-content: center;
+  padding: 12px 0;
+}
+
+.voice-mic {
+  background: var(--voice-border);
+  border: none;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  font-size: 24px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.voice-mic:hover {
+  background: var(--voice-primary-dark);
+}
+
+.voice-mic.active {
+  background: #ff4444;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.7); }
+  50% { box-shadow: 0 0 0 10px rgba(255, 68, 68, 0); }
+}
+
+/* Knowledge Base Upload */
+.voice-kb-upload {
+  text-align: center;
+}
+
+.voice-kb-upload h3 {
+  margin: 0 0 16px;
+  color: var(--voice-text);
+  font-size: 16px;
+}
+
+.voice-kb-upload input[type="file"] {
+  width: 100%;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 2px dashed var(--voice-border);
+  border-radius: 8px;
+  color: var(--voice-text);
+  cursor: pointer;
+}
+
+.voice-kb-files {
+  margin-top: 16px;
+  text-align: left;
+}
+
+.voice-kb-file {
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+  font-size: 13px;
+  margin-bottom: 4px;
+  color: var(--voice-muted);
+}
+
+/* Element Highlight Animation */
+.voice-highlight {
+  animation: highlight-pulse 1s ease-in-out 3;
+  border: 2px solid var(--voice-highlight-border) !important;
+  border-radius: 4px;
+}
+
+@keyframes highlight-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 var(--voice-highlight);
+  }
+  50% {
+    box-shadow: 0 0 20px 10px var(--voice-highlight);
+  }
+}
+
+/* Scrollbar styling */
+.voice-tab-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.voice-tab-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.voice-tab-content::-webkit-scrollbar-thumb {
+  background: var(--voice-border);
+  border-radius: 3px;
+}
+
+/* === Panel v2 additions: error, resolved log, learn tab, orb animation === */
+
+.voice-error {
+  background: rgba(255, 68, 68, 0.12);
+  border: 1px solid rgba(255, 68, 68, 0.4);
+  color: #ff8888;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.voice-resolved-log { margin-top: 16px; }
+
+.voice-resolved-log h3,
+.voice-learn-panel h3 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--voice-muted);
+  margin: 12px 0 8px;
+}
+
+.voice-resolved-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  background: rgba(0, 217, 255, 0.08);
+  border-left: 3px solid var(--voice-primary);
+  border-radius: 4px;
+  font-size: 13px;
+  margin-bottom: 4px;
+  animation: slide-in 0.25s ease-out;
+}
+
+.voice-uses { color: var(--voice-primary); font-size: 11px; margin-left: 8px; }
+
+.voice-learn-panel input[type="text"] {
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--voice-border);
+  border-radius: 8px;
+  color: var(--voice-text);
+  font-size: 14px;
+}
+
+.voice-learn-panel input[type="text"]:focus {
+  outline: none;
+  border-color: var(--voice-primary);
+  box-shadow: 0 0 0 2px rgba(0, 217, 255, 0.2);
+}
+
+.voice-learn-btn {
+  width: 100%;
+  padding: 10px;
+  background: var(--voice-primary);
+  color: var(--voice-background);
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.voice-learn-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(0, 217, 255, 0.35);
+}
+
+.voice-learn-btn:active { transform: translateY(0); }
+
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Orb breathing animation when idle */
+.voice-widget:not(.expanded) .voice-widget-trigger {
+  animation: breathe 3s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { box-shadow: 0 4px 20px rgba(0, 217, 255, 0.4); }
+  50% { box-shadow: 0 4px 30px rgba(0, 217, 255, 0.7); }
+}
+
+/* Mic wave rings while listening */
+.voice-mic.active { position: relative; }
+
+.voice-mic.active::before,
+.voice-mic.active::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid #ff4444;
+  animation: ring 1.6s ease-out infinite;
+  pointer-events: none;
+}
+
+.voice-mic.active::after { animation-delay: 0.8s; }
+
+@keyframes ring {
+  from { transform: scale(1); opacity: 0.8; }
+  to { transform: scale(1.8); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-widget-trigger, .voice-resolved-item, .voice-mic,
+  .voice-mic.active::before, .voice-mic.active::after, .voice-highlight {
+    animation: none !important;
+  }
+}

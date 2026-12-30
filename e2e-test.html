@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>E2E Agent Test</title>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; background: #1a1a2e; color: #eee; }
+        h1 { color: #00d9ff; }
+        .card { background: #16213e; border-radius: 8px; padding: 20px; margin: 15px 0; }
+        .btn { background: #0f3460; color: #00d9ff; border: 1px solid #00d9ff; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+        .btn:hover { background: #00d9ff; color: #16213e; }
+        textarea, input { width: 100%; padding: 10px; border: 1px solid #333; border-radius: 5px; background: #0f0f23; color: #eee; margin: 10px 0; box-sizing: border-box; }
+        pre { background: #0f0f23; padding: 15px; border-radius: 5px; overflow-x: auto; white-space: pre-wrap; max-height: 300px; overflow-y: auto; }
+        .status { padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .status.success { background: #0a3d0a; color: #0f0; }
+        .status.error { background: #3d0a0a; color: #f00; }
+        .status.info { background: #0a1a3d; color: #00d9ff; }
+    </style>
+</head>
+<body>
+    <h1>🤖 E2E Agent Test</h1>
+    <div id="status" class="status info">Loading...</div>
+
+    <div class="card">
+        <h2>Chat</h2>
+        <textarea id="userInput" placeholder="Type your message...">Hello!</textarea>
+        <button class="btn" onclick="chat()">Send (non-streaming)</button>
+        <button class="btn" onclick="streamChat()">Send (streaming)</button>
+        <pre id="chatResult">Chat response will appear here...</pre>
+    </div>
+
+    <div class="card">
+        <h2>Knowledge Base</h2>
+        <input type="file" id="kbFile">
+        <button class="btn" onclick="upload()">Upload</button>
+        <pre id="uploadResult">Select a file to upload...</pre>
+    </div>
+
+    <div class="card">
+        <h2>Search</h2>
+        <input type="text" id="searchQuery" placeholder="Search query...">
+        <button class="btn" onclick="search()">Search</button>
+        <pre id="searchResult">Results will appear here...</pre>
+    </div>
+
+    <div class="card">
+        <h2>List Files</h2>
+        <button class="btn" onclick="listKB()">List</button>
+        <pre id="listResult">Click "List" to see uploaded files...</pre>
+    </div>
+
+    <script>
+        const API = 'http://localhost:8002';
+
+        async function checkStatus() {
+            const el = document.getElementById('status');
+            try {
+                const r = await fetch(API + '/health');
+                const d = await r.json();
+                el.className = d.status === 'healthy' ? 'status success' : 'status error';
+                el.textContent = 'Status: ' + d.status + ' - Ollama: ' + d.ollama;
+            } catch (e) {
+                el.className = 'status error';
+                el.textContent = 'Error: ' + e.message;
+            }
+        }
+
+        async function chat() {
+            const result = document.getElementById('chatResult');
+            const msg = document.getElementById('userInput').value;
+            result.textContent = 'Thinking...';
+            try {
+                const r = await fetch(API + '/api/chat', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({messages: [{role: 'user', content: msg}]})
+                });
+                const d = await r.json();
+                result.textContent = d.message?.content || JSON.stringify(d, null, 2);
+            } catch (e) {
+                result.textContent = 'Error: ' + e.message;
+            }
+        }
+
+        async function streamChat() {
+            const result = document.getElementById('chatResult');
+            const msg = document.getElementById('userInput').value;
+            result.textContent = 'Streaming...';
+            let full = '';
+            try {
+                const r = await fetch(API + '/api/chat', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({messages: [{role: 'user', content: msg}], stream: true})
+                });
+                const reader = r.body.getReader();
+                const decoder = new TextDecoder();
+                while (true) {
+                    const {value, done} = await reader.read();
+                    if (done) break;
+                    const chunk = decoder.decode(value);
+                    chunk.split('\n').forEach(line => {
+                        if (line.startsWith('data: ')) {
+                            const data = line.slice(6);
+                            if (data === '[DONE]') return;
+                            try {
+                                const json = JSON.parse(data);
+                                if (json.message?.content) {
+                                    full += json.message.content;
+                                    result.textContent = full;
+                                }
+                            } catch {}
+                        }
+                    });
+                }
+            } catch (e) {
+                result.textContent = 'Error: ' + e.message;
+            }
+        }
+
+        async function upload() {
+            const result = document.getElementById('uploadResult');
+            const file = document.getElementById('kbFile').files[0];
+            if (!file) { result.textContent = 'No file selected'; return; }
+            result.textContent = 'Uploading...';
+            const formData = new FormData();
+            formData.append('file', file);
+            try {
+                const r = await fetch(API + '/api/kb/upload', {method: 'POST', body: formData});
+                const d = await r.json();
+                result.textContent = JSON.stringify(d, null, 2);
+            } catch (e) {
+                result.textContent = 'Error: ' + e.message;
+            }
+        }
+
+        async function search() {
+            const result = document.getElementById('searchResult');
+            const q = document.getElementById('searchQuery').value;
+            result.textContent = 'Searching...';
+            try {
+                const r = await fetch(API + '/api/kb/search?query=' + encodeURIComponent(q) + '&limit=5');
+                const d = await r.json();
+                result.textContent = JSON.stringify(d, null, 2);
+            } catch (e) {
+                result.textContent = 'Error: ' + e.message;
+            }
+        }
+
+        async function listKB() {
+            const result = document.getElementById('listResult');
+            result.textContent = 'Loading...';
+            try {
+                const r = await fetch(API + '/api/kb/list');
+                const d = await r.json();
+                result.textContent = JSON.stringify(d, null, 2);
+            } catch (e) {
+                result.textContent = 'Error: ' + e.message;
+            }
+        }
+
+        checkStatus();
+        setInterval(checkStatus, 5000);
+    </script>
+</body>
+</html>

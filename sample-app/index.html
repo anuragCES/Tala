@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sample App - Agent Integration Test</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #1a1a2e; color: #eee; line-height: 1.6; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        h1 { color: #00d9ff; margin-bottom: 10px; }
+        h2 { color: #00d9ff; margin: 20px 0 10px; border-bottom: 1px solid #333; padding-bottom: 5px; }
+        .card { background: #16213e; border-radius: 8px; padding: 20px; margin: 15px 0; }
+        .btn { background: #0f3460; color: #00d9ff; border: 1px solid #00d9ff; padding: 10px 20px; border-radius: 5px; cursor: pointer; transition: all 0.3s; }
+        .btn:hover { background: #00d9ff; color: #16213e; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .input-group { margin: 10px 0; }
+        input[type="text"], textarea { width: 100%; padding: 10px; border: 1px solid #333; border-radius: 5px; background: #0f0f23; color: #eee; font-family: inherit; }
+        textarea { min-height: 100px; resize: vertical; }
+        .status { padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .status.success { background: #0a3d0a; color: #0f0; }
+        .status.error { background: #3d0a0a; color: #f00; }
+        .status.info { background: #0a1a3d; color: #00d9ff; }
+        .messages { background: #0f0f23; border-radius: 5px; padding: 15px; min-height: 200px; max-height: 400px; overflow-y: auto; }
+        .message { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .message.user { background: #0f3460; margin-left: 20px; }
+        .message.assistant { background: #1a1a2e; margin-right: 20px; }
+        .message.error { background: #3d0a0a; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+        pre { background: #0f0f23; padding: 15px; border-radius: 5px; overflow-x: auto; }
+        code { font-family: 'Monaco', 'Consolas', monospace; color: #00d9ff; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 Sample App - Agent Integration</h1>
+        <p>Testbed for integrating with the LangGraph CopilotKit Agent</p>
+
+        <div class="card">
+            <h2>Agent Connection Status</h2>
+            <button class="btn" onclick="checkHealth()">Check Health</button>
+            <div id="healthStatus" class="status info">Click "Check Health" to test connection</div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h2>💬 Chat with Agent</h2>
+                <div class="messages" id="chatMessages">
+                    <div class="message assistant">Hello! I'm your AI assistant. How can I help you today?</div>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="chatInput" placeholder="Type your message..." onkeypress="if(event.key==='Enter')sendMessage()">
+                </div>
+                <button class="btn" onclick="sendMessage()">Send</button>
+                <button class="btn" onclick="clearChat()">Clear</button>
+            </div>
+
+            <div class="card">
+                <h2>📚 Knowledge Base - Upload</h2>
+                <input type="file" id="kbFile" accept=".txt,.md,.json,.csv,.log,.py,.js,.ts,.html,.css">
+                <div id="uploadStatus" class="status info">Select a file to upload</div>
+                <button class="btn" onclick="uploadKB()">Upload to Knowledge Base</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🔍 Knowledge Base - Search</h2>
+            <div class="input-group">
+                <input type="text" id="searchQuery" placeholder="Enter search query...">
+            </div>
+            <div class="input-group">
+                <label>Limit: <input type="number" id="searchLimit" value="5" min="1" max="50" style="width: 60px;"></label>
+            </div>
+            <button class="btn" onclick="searchKB()">Search</button>
+            <pre id="searchResults">Results will appear here...</pre>
+        </div>
+
+        <div class="card">
+            <h2>🧪 Integration Example (JavaScript)</h2>
+            <pre><code>// Check agent health
+const health = await fetch('http://localhost:8001/health').then(r => r.json());
+
+// Chat with agent (via CopilotKit or direct LLM calls)
+const response = await fetch('http://localhost:8001/copilotkit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'Hello' }] })
+});
+
+// Upload to knowledge base
+const formData = new FormData();
+formData.append('file', fileInput.files[0]);
+const upload = await fetch('http://localhost:8001/api/kb/upload', {
+    method: 'POST',
+    body: formData
+});
+
+// Search knowledge base
+const search = await fetch('http://localhost:8001/api/kb/search', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: 'your question', limit: 5 })
+});
+</code></pre>
+        </div>
+    </div>
+
+    <script>
+        const AGENT_URL = 'http://localhost:8001';
+
+        async function checkHealth() {
+            const statusEl = document.getElementById('healthStatus');
+            statusEl.className = 'status info';
+            statusEl.textContent = 'Checking...';
+
+            try {
+                const [healthResp, readyResp] = await Promise.all([
+                    fetch(`${AGENT_URL}/health`),
+                    fetch(`${AGENT_URL}/ready`)
+                ]);
+
+                const health = await healthResp.json();
+                const ready = await readyResp.json();
+
+                if (healthResp.ok && readyResp.ok) {
+                    statusEl.className = 'status success';
+                    statusEl.textContent = `✓ Agent is healthy (${health.status}) and ${ready.status}`;
+                } else {
+                    statusEl.className = 'status error';
+                    statusEl.textContent = `✗ Agent returned errors: health=${healthResp.status}, ready=${readyResp.status}`;
+                }
+            } catch (err) {
+                statusEl.className = 'status error';
+                statusEl.textContent = `✗ Cannot connect to agent: ${err.message}`;
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const messages = document.getElementById('chatMessages');
+            const userMsg = input.value.trim();
+
+            if (!userMsg) return;
+
+            // Add user message
+            messages.innerHTML += `<div class="message user">${escapeHtml(userMsg)}</div>`;
+            input.value = '';
+
+            // Add loading indicator
+            const loadingId = 'loading-' + Date.now();
+            messages.innerHTML += `<div class="message assistant" id="${loadingId}">Thinking...</div>`;
+            messages.scrollTop = messages.scrollHeight;
+
+            try {
+                // Note: Direct chat requires proper CopilotKit setup.
+                // For now, we'll show a placeholder response
+                const responseDiv = document.getElementById(loadingId);
+                responseDiv.innerHTML = `
+                    <em>Direct chat via REST requires CopilotKit client setup.
+                    For testing, use the CopilotKit React component or WebSocket connection.
+                    Your message was: "${escapeHtml(userMsg)}"</em>
+                `;
+            } catch (err) {
+                document.getElementById(loadingId).className = 'message error';
+                document.getElementById(loadingId).textContent = `Error: ${err.message}`;
+            }
+        }
+
+        async function uploadKB() {
+            const fileInput = document.getElementById('kbFile');
+            const statusEl = document.getElementById('uploadStatus');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                statusEl.className = 'status error';
+                statusEl.textContent = '✗ No file selected';
+                return;
+            }
+
+            statusEl.className = 'status info';
+            statusEl.textContent = 'Uploading...';
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const resp = await fetch(`${AGENT_URL}/api/kb/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (resp.ok) {
+                    const data = await resp.json();
+                    statusEl.className = 'status success';
+                    statusEl.textContent = `✓ Uploaded ${data.filename}: ${data.chunks_processed} chunks, ${data.points_upserted} points`;
+                } else {
+                    const error = await resp.text();
+                    statusEl.className = 'status error';
+                    statusEl.textContent = `✗ Upload failed (${resp.status}): ${error}`;
+                }
+            } catch (err) {
+                statusEl.className = 'status error';
+                statusEl.textContent = `✗ Error: ${err.message}`;
+            }
+        }
+
+        async function searchKB() {
+            const query = document.getElementById('searchQuery').value.trim();
+            const limit = parseInt(document.getElementById('searchLimit').value) || 5;
+            const resultsEl = document.getElementById('searchResults');
+
+            if (!query) {
+                resultsEl.textContent = 'Please enter a search query';
+                return;
+            }
+
+            resultsEl.textContent = 'Searching...';
+
+            try {
+                const resp = await fetch(`${AGENT_URL}/api/kb/search`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query, limit })
+                });
+
+                if (resp.ok) {
+                    const data = await resp.json();
+                    resultsEl.textContent = JSON.stringify(data, null, 2);
+                } else {
+                    const error = await resp.text();
+                    resultsEl.textContent = `Search failed (${resp.status}): ${error}`;
+                }
+            } catch (err) {
+                resultsEl.textContent = `Error: ${err.message}`;
+            }
+        }
+
+        function clearChat() {
+            document.getElementById('chatMessages').innerHTML = 
+                '<div class="message assistant">Chat cleared. How can I help you?</div>';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Auto-check health on load
+        setTimeout(checkHealth, 500);
+    </script>
+</body>
+</html>

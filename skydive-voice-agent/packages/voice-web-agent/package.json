@@ -1,0 +1,52 @@
+{
+  "name": "@voice-web/react-agent",
+  "version": "0.1.0",
+  "description": "Voice web navigation agent - React component library",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "rollup -c",
+    "dev": "rollup -c -w",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "voice",
+    "agent",
+    "navigation",
+    "copilotkit"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@copilotkit/react-core": "^1.93.2",
+    "@copilotkit/react-ui": "^1.4.0",
+    "react": "^18.0.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@rollup/plugin-commonjs": "^28.0.9",
+    "@rollup/plugin-node-resolve": "^16.1.0",
+    "@rollup/plugin-typescript": "^12.4.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "rollup": "^4.71.1",
+    "rollup-plugin-dts": "^6.5.1",
+    "typescript": "^5.9.3"
+  },
+  "author": "",
+  "dependencies": {
+    "react-dom": "^19.3.1"
+  }
+}

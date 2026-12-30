@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+langchain-openai
+copilotkit
+langgraph
+python-dotenv
+requests

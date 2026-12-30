@@ -1,0 +1,4 @@
+FROM alpine:latest
+RUN apk add --no-cache socat
+# Listen on a different port (11435) and forward to host's localhost:11434
+CMD ["socat", "TCP-LISTEN:11435,fork,reuseaddr", "TCP:127.0.0.1:11434"]
