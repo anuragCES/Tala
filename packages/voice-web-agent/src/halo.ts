@@ -90,7 +90,11 @@ export function showHalo(name: string, opts: HaloOptions = {}): boolean {
     window.removeEventListener('scroll', onMove, true);
     window.removeEventListener('resize', onMove);
   };
-  halo.addEventListener('animationend', () => {
+  // Only the exit animation removes the halo (entry/pulse also fire animationend,
+  // and the label's animation bubbles up to this element).
+  halo.addEventListener('animationend', (e) => {
+    if (e.target !== halo) return;
+    if ((e as AnimationEvent).animationName !== 'halo-out') return;
     cleanup();
     hideHalo();
   });
